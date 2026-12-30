@@ -8,6 +8,7 @@ enum FeatureRegistry {
             ScrollingFeature(),
             PointerAccelerationFeature(),
             MouseButtonsFeature(),
+            BrightnessFeature(),
         ]
     }
 }

@@ -17,6 +17,18 @@ final class VolumeHUD {
         }
     }
 
+    /// Shows the HUD with a brightness icon.
+    func showBrightness(level: Double) {
+        DispatchQueue.main.async {
+            self.ensurePanel()
+            self.update(level: level, muted: false)
+            let clamped = max(0.0, min(1.0, level))
+            let symbol = clamped < 0.5 ? "sun.min.fill" : "sun.max.fill"
+            self.iconView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Brightness")
+            self.present()
+        }
+    }
+
     private func ensurePanel() {
         guard panel == nil else { return }
 

@@ -39,6 +39,14 @@ Each feature has its own on/off toggle in the menu.
   - `mouseKeys` (default `["1","2","3","4","5","6","7","8","9","0","-","="]`).
   - Optional per-device remap in `features.mouseButtons.devices."<vendorID>:<productID>".remap`, e.g. `{"11": "f1"}`. Remapping needs Input Monitoring.
 
+- **Brightness** (`brightness`, on by default): controls the brightness of external displays. The built-in display is left to macOS.
+  - **DDC**: used when the display answers a DDC/CI brightness read (VCP `0x10`) on Apple Silicon.
+  - **Software**: used otherwise. Dims the display by scaling its gamma table, and restores the original table when the feature is turned off, SkyMac quits, or displays change. If the system changes the table while dimming (for example Night Shift), the new table is picked up and dimming is reapplied.
+  - Brightness up/down keys control the external display under the mouse pointer. When the pointer is on the built-in display, the keys go to macOS unchanged. `Shift+Option` gives fine steps.
+  - The menu shows a slider for each external display with its backend.
+  - Settings: `controlAllExternal` (default `false`), `step` (default `0.0625`), `fineStep` (default `0.015625`), `showHUD` (default `true`).
+  - Per display in `features.brightness.devices."<display UUID>"`: `backend` (`"auto"`, `"ddc"`, `"software"`, `"off"`) and `level`.
+
 - **Pointer Acceleration Off** (`pointerAcceleration`, on by default): turns off macOS pointer acceleration for mice only. The previous value is restored when the feature is turned off or SkyMac quits, and it is re-applied when a mouse connects and after wake. Trackpads are never changed.
   - `speed` (optional): a linear acceleration value to use instead of off (`-1`). Per-device: `features.pointerAcceleration.devices."<vendorID>:<productID>".speed`.
 
@@ -48,7 +56,7 @@ On first launch, SkyMac shows a small setup window listing the permissions its e
 
 | Permission | Used by | Why |
 | --- | --- | --- |
-| Accessibility | Volume, Scrolling, Mouse Buttons | Lets SkyMac read and adjust volume keys, mouse scroll events, mouse buttons, and key presses. |
+| Accessibility | Volume, Scrolling, Mouse Buttons, Brightness | Lets SkyMac read and adjust volume keys, mouse scroll events, mouse buttons, and key presses. |
 | System Audio Recording | Volume | Lets SkyMac lower the sound sent to outputs without their own volume control. Nothing is recorded or saved. |
 | Input Monitoring | Mouse Buttons (optional) | Lets SkyMac tell which device a key press came from, which is needed for per-mouse button remapping. |
 
