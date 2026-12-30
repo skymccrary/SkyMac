@@ -1,89 +1,132 @@
-# SkyMac
+<p align="center">
+  <img src="docs/logo.png" alt="SkyMac logo" width="128">
+</p>
 
-A small, lightweight macOS menu bar app for mouse, scrolling, display, and audio controls that macOS does not offer on its own. No Dock icon, no third-party dependencies.
+<h1 align="center">SkyMac</h1>
 
-Requires macOS 14 or later (software volume attenuation requires macOS 14.2+).
+<p align="center"><strong>One download. A simple peripheral controller for Mac: keyboard, mouse, and monitor.</strong></p>
 
-## Build
+<p align="center">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black">
+  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-supported-black">
+  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
 
-Only the Xcode Command Line Tools are needed (`xcode-select --install`).
+## Why
 
-```sh
-scripts/build.sh            # build, sign, and install to /Applications/SkyMac.app
-scripts/build.sh --launch   # same, then launch
-scripts/build.sh --no-install
-```
+SkyMac puts keyboard, mouse, and monitor controls in one small menu bar app, so you do not need a separate utility for each. It is tiny, open source, and does no tracking. It never uses the network.
 
 ## Features
 
-Each feature has its own on/off toggle in the menu.
+**Volume control**
+- Volume keys work on HDMI and DisplayPort TVs and monitors.
+- Uses the monitor's real volume over DDC where the display supports it.
+- Otherwise lowers the sound in software before it reaches the TV.
+- On-screen volume HUD, plus fine steps with Shift+Option.
 
-- **Volume** (`volume`): controls output volume for the current default audio device using the Mac volume keys and a menu slider. Picks a backend per device automatically:
-  1. **Native**: lets macOS handle devices that expose a settable hardware volume.
-  2. **DDC**: adjusts external display speakers over DDC/CI (VCP `0x62`) on Apple Silicon when supported.
-  3. **Software**: attenuates audio via a Core Audio process tap for HDMI/DisplayPort outputs without hardware volume control. Falls back to passthrough if System Audio Recording permission is not granted.
-  - Supports `Shift+Option` + volume keys for fine 1/64 steps.
-  - Per-device overrides in `features.volume.devices.<uid>`: `backend` (`"auto"`, `"native"`, `"ddc"`, `"software"`), `level`, and `muted`.
-  - Settings: `step` (default `0.0625`), `fineStep` (default `0.015625`), `showHUD` (default `true`).
-- **Scrolling** (`scrolling`, on by default): mouse wheel only; the trackpad and other continuous scrolling are never changed.
-  - `reverseVertical` (default `true`): mouse wheel scrolls the traditional way while the trackpad keeps natural scrolling.
-  - `reverseHorizontal` (default `false`).
-  - `linesPerNotch` (default `3`): fixed distance per wheel notch, with no acceleration. `0` keeps the system line count.
-  - `pixelMode` (default `false`) and `pixelsPerNotch` (default `30`): scroll by pixels instead of lines.
-  - Per-device overrides in `features.scrolling.devices."<vendorID>:<productID>"` accept the same keys and apply while exactly one mouse is connected.
-  - The menu has a **Reverse Mouse Scroll** checkmark to flip the direction instantly.
-- **Mouse Buttons** (`mouseButtons`, on by default): makes modifier keys held on a real keyboard apply to key presses sent by a mouse's side buttons and to mouse clicks, so combinations such as Shift + side button or Shift + click reach apps and games.
-  - Tracks held Shift, Control, Option, and Command keys from every keyboard, and adds any that are missing to side-button key events and to left, right, and other mouse button events. It never posts modifier keys itself, so no modifier can get stuck.
-  - When Input Monitoring is granted, key presses are attributed to the mouse through its keyboard interface. Otherwise, keys in `mouseKeys` are treated as side-button keys.
-  - `applyModifiersToMouseKeys` (default `true`), `applyModifiersToClicks` (default `true`).
-  - `mouseKeys` (default `["1","2","3","4","5","6","7","8","9","0","-","="]`).
-  - Optional per-device remap in `features.mouseButtons.devices."<vendorID>:<productID>".remap`, e.g. `{"11": "f1"}`. Remapping needs Input Monitoring.
+**Brightness control**
+- External monitors over DDC.
+- Software dimming for TVs that do not support DDC brightness.
+- Brightness keys follow the display under the pointer. The built-in display stays with macOS.
 
-- **Brightness** (`brightness`, on by default): controls the brightness of external displays. The built-in display is left to macOS.
-  - **DDC**: used when the display answers a DDC/CI brightness read (VCP `0x10`) on Apple Silicon.
-  - **Software**: used otherwise. Dims the display by scaling its gamma table, and restores the original table when the feature is turned off, SkyMac quits, or displays change. If the system changes the table while dimming (for example Night Shift), the new table is picked up and dimming is reapplied.
-  - Brightness up/down keys control the external display under the mouse pointer. When the pointer is on the built-in display, the keys go to macOS unchanged. `Shift+Option` gives fine steps.
-  - The menu shows a slider for each external display with its backend.
-  - Settings: `controlAllExternal` (default `false`), `step` (default `0.0625`), `fineStep` (default `0.015625`), `showHUD` (default `true`).
-  - Per display in `features.brightness.devices."<display UUID>"`: `backend` (`"auto"`, `"ddc"`, `"software"`, `"off"`) and `level`.
+**Scrolling**
+- Inverts the mouse scroll wheel while keeping trackpad natural scrolling.
+- Fixed line-based scrolling with no acceleration lag.
 
-- **Pointer Acceleration Off** (`pointerAcceleration`, on by default): turns off macOS pointer acceleration for mice only. The previous value is restored when the feature is turned off or SkyMac quits, and it is re-applied when a mouse connects and after wake. Trackpads are never changed.
-  - `speed` (optional): a linear acceleration value to use instead of off (`-1`). Per-device: `features.pointerAcceleration.devices."<vendorID>:<productID>".speed`.
+**Mouse buttons**
+- Keyboard modifiers such as Shift reliably apply to mouse clicks and side buttons, for example in games.
 
-## Permissions
+**Pointer**
+- Pointer acceleration off for mice, with an optional speed setting. Trackpads are unchanged.
 
-On first launch, SkyMac shows a small setup window listing the permissions its enabled features need, each with a live status and an Allow button, plus a Launch at Login switch. It is not shown if everything is already granted, and it is not shown again after it is closed. It can be reopened from **Permissions…** in the menu. If a permission is missing, the affected feature shows a note in the menu.
+Each feature can be turned on or off from the menu bar.
 
-| Permission | Used by | Why |
+## Install
+
+1. Download `SkyMac-1.0.0.zip` from [Releases](https://github.com/skymccrary/SkyMac/releases).
+2. Unzip it and move `SkyMac.app` to Applications.
+3. Open SkyMac. It lives in the menu bar and has no Dock icon.
+
+SkyMac is not notarized. If macOS says it cannot verify the app, right-click `SkyMac.app` and choose **Open**, or run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/SkyMac.app
+```
+
+## First run
+
+On first launch, SkyMac opens a setup window. Each permission is listed with a short explanation, a live status, and an **Allow…** button that opens the matching page in System Settings. A **Launch at Login** option is offered there too. Until a permission is granted, the features that need it stay idle and the menu shows a note. You can reopen the window later from **Permissions…**.
+
+| Permission | Why | Feature |
 | --- | --- | --- |
-| Accessibility | Volume, Scrolling, Mouse Buttons, Brightness | Lets SkyMac read and adjust volume keys, mouse scroll events, mouse buttons, and key presses. |
-| System Audio Recording | Volume | Lets SkyMac lower the sound sent to outputs without their own volume control. Nothing is recorded or saved. |
-| Input Monitoring | Mouse Buttons (optional) | Lets SkyMac tell which device a key press came from, which is needed for per-mouse button remapping. |
-
-Grant permissions in **System Settings > Privacy & Security**.
-
-## Menu
-
-- One on/off toggle per feature (plus active feature controls)
-- **Launch at Login** (off by default)
-- **Permissions…**, **Open Config**, **Reload Config**
-- **About SkyMac**, **Quit SkyMac**
+| Accessibility | Lets SkyMac adjust scrolling, respond to volume and brightness keys, and apply keyboard modifiers to mouse buttons. | Scrolling, Mouse Buttons, Volume, Brightness |
+| System Audio Recording | Lets SkyMac control the volume of TVs and monitors that macOS cannot adjust itself. No audio is saved. | Volume |
+| Input Monitoring | Lets SkyMac tell whether a key came from the mouse or the keyboard. Only needed to remap mouse buttons. | Mouse Buttons (optional) |
 
 ## Configuration
 
-Settings live in `~/Library/Application Support/SkyMac/config.json`, created with defaults on first launch. It is never committed.
+Settings are stored in `~/Library/Application Support/SkyMac/config.json`. Use **Open Config** in the menu to edit it, then **Reload Config**.
 
-## Adding a feature
+```json
+{
+  "version": 1,
+  "features": {
+    "scrolling": {
+      "enabled": true,
+      "settings": { "reverseVertical": true, "linesPerNotch": 3 }
+    },
+    "mouseButtons": {
+      "enabled": true,
+      "devices": {
+        "1234:5678": { "remap": { "11": "f1" } }
+      }
+    },
+    "pointerAcceleration": {
+      "enabled": true,
+      "settings": { "speed": -1 }
+    }
+  }
+}
+```
 
-1. Add a file under `Sources/SkyMac/Features/` defining a type that conforms to `Feature` (`id`, `displayName`, `isEnabled`, `start()`, `stop()`).
-2. Add one line to `FeatureRegistry.makeFeatures()` in `Sources/SkyMac/FeatureRegistry.swift`.
+`1234:5678` is a placeholder for a mouse's vendor and product ID. Per-device settings are optional.
 
-Removing a feature is the reverse.
+## Build from source
 
-## Code signing
+You need macOS 14 or later and the Xcode Command Line Tools (`xcode-select --install`).
 
-macOS ties permission grants (such as Accessibility and System Audio Recording) to an app's code signature. `scripts/build.sh` signs with an "Apple Development" identity if one exists, otherwise with a certificate named "SkyMac Local Signing", otherwise ad-hoc. `scripts/create-signing-identity.sh` creates the local certificate.
+```sh
+git clone https://github.com/skymccrary/SkyMac.git
+cd SkyMac
+scripts/create-signing-identity.sh   # once: creates a local "SkyMac Local Signing" certificate
+scripts/build.sh --launch            # build, sign, install to /Applications, and launch
+```
+
+A stable local signature keeps permission grants across rebuilds. Without one, the build is signed ad-hoc.
+
+To make a distributable zip, and optionally a DMG:
+
+```sh
+scripts/build.sh --dist
+scripts/build.sh --dist --dmg
+```
+
+The files are written to `dist/`.
+
+Icon slots, if you add artwork: `Resources/AppIcon/AppIcon.icns` for the app icon, and `Resources/MenuBarIconTemplate.png` or `.pdf` for the menu bar icon.
+
+## Privacy
+
+SkyMac makes no network connections and collects no data. Audio used for software volume never leaves the Mac, and nothing is recorded or saved. Settings stay in the local config file.
+
+## Uninstall
+
+1. Quit SkyMac from its menu.
+2. If Launch at Login is on, turn it off first.
+3. Move `/Applications/SkyMac.app` to the Trash.
+4. Delete `~/Library/Application Support/SkyMac`.
+5. Optionally remove SkyMac from the permission lists in System Settings > Privacy & Security.
 
 ## License
 
-MIT
+[MIT](LICENSE)
