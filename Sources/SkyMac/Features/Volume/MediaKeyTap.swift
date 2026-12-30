@@ -49,6 +49,10 @@ final class MediaKeyTap {
         }
     }
 
+    func reenable() {
+        if let t = eventTap { CGEvent.tapEnable(tap: t, enable: true) }
+    }
+
     func stop() {
         trustTimer?.invalidate()
         trustTimer = nil

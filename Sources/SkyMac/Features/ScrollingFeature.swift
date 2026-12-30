@@ -24,6 +24,7 @@ final class ScrollingFeature: Feature, PermissionReporting {
     private var statsTimer: Timer?
     private var lastStats = (0, 0, 0)
     private var reverseVertical = true
+    private var wakeObserver: NSObjectProtocol?
 
     var requiredPermissions: [Permission] { [.accessibility] }
 
@@ -33,9 +34,17 @@ final class ScrollingFeature: Feature, PermissionReporting {
         applySettings()
         installTap(logResult: true)
         startStatsTimer()
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self, self.isEnabled else { return }
+            // Event taps can be disabled across sleep; make sure ours is running again.
+            if self.tap.isActive { self.tap.reenable() } else { self.installTap(logResult: false) }
+        }
     }
 
     func stop() {
+        if let o = wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(o); wakeObserver = nil }
         retryTimer?.invalidate()
         retryTimer = nil
         statsTimer?.invalidate()
@@ -52,18 +61,13 @@ final class ScrollingFeature: Feature, PermissionReporting {
     }
 
     func permissionNote() -> String? {
-        tap.isActive ? nil : "Needs Accessibility"
+        (tap.isActive && !Permission.simulateMissing) ? nil : "Needs Accessibility…"
     }
 
     // MARK: - Menu
 
     func menuItems() -> [NSMenuItem] {
         var items: [NSMenuItem] = []
-        if let note = permissionNote() {
-            let item = NSMenuItem(title: "  \(note)", action: #selector(openAccessibility), keyEquivalent: "")
-            item.target = self
-            items.append(item)
-        }
         let rev = NSMenuItem(title: "  Reverse Mouse Scroll", action: #selector(toggleReverse), keyEquivalent: "")
         rev.target = self
         rev.state = reverseVertical ? .on : .off

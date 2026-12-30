@@ -28,6 +28,7 @@ final class VolumeFeature: NSObject, Feature, PermissionReporting {
     }
 
     let id = "volume"
+    let enabledByDefault = true
     let displayName = "Volume"
     var isEnabled = false
 
@@ -116,14 +117,20 @@ final class VolumeFeature: NSObject, Feature, PermissionReporting {
         info.isEnabled = false
         items.append(info)
 
+        if Permission.simulateMissing && statusNote == nil && currentBackend == .software {
+            let noteItem = NSMenuItem(title: "  Needs System Audio Recording… (Audio Passes Through)", action: #selector(openAudioRecordingSettings), keyEquivalent: "")
+            noteItem.target = self
+            items.append(noteItem)
+        }
+
         if let note = statusNote {
             let noteItem = NSMenuItem(title: "  \(note)", action: #selector(openAudioRecordingSettings), keyEquivalent: "")
             noteItem.target = self
             items.append(noteItem)
         }
 
-        if currentBackend != .native && !keys.isTrusted {
-            let ax = NSMenuItem(title: "  Grant Accessibility for volume keys…", action: #selector(openAccessibilitySettings), keyEquivalent: "")
+        if currentBackend != .native && (!keys.isTrusted || Permission.simulateMissing) {
+            let ax = NSMenuItem(title: "  Needs Accessibility…", action: #selector(openAccessibilitySettings), keyEquivalent: "")
             ax.target = self
             items.append(ax)
         }
@@ -234,7 +241,7 @@ final class VolumeFeature: NSObject, Feature, PermissionReporting {
             muted = saved.muted
             let result = tap.start(targetDevice: dev, level: level, muted: muted)
             if case .failed(let reason) = result {
-                statusNote = "Needs System Audio Recording (passthrough)"
+                statusNote = "Needs System Audio Recording… (Audio Passes Through)"
                 log.warning("Software tap failed for '\(dev.name, privacy: .public)': \(reason, privacy: .public). Running in passthrough.")
             } else {
                 installSampleRateListener(for: dev.id)
@@ -418,6 +425,7 @@ final class VolumeFeature: NSObject, Feature, PermissionReporting {
         wakeObserver = nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
             self.isSleeping = false
+            self.keys.reenable()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 guard let self, self.isEnabled, !self.isSleeping else { return }
                 self.activateForCurrentDefaultDevice()

@@ -19,7 +19,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: "SkyMac")
+            // Menu bar icon slot: if Resources/MenuBarIconTemplate.png (or .pdf) is bundled,
+            // it is used as a template icon; otherwise an SF Symbol is shown.
+            var image: NSImage?
+            for ext in ["pdf", "png"] {
+                if let url = Bundle.main.url(forResource: "MenuBarIconTemplate", withExtension: ext),
+                   let custom = NSImage(contentsOf: url) {
+                    custom.size = NSSize(width: 18, height: 18)
+                    image = custom
+                    break
+                }
+            }
+            if image == nil {
+                image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: "SkyMac")
+            }
             image?.isTemplate = true
             button.image = image
             if image == nil { button.title = "SkyMac" }
@@ -226,7 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "SkyMac",
-            .credits: NSAttributedString(string: "A small menu bar utility.\nMIT License.")
+            .credits: NSAttributedString(string: "A simple peripheral controller for Mac.\nMIT License.")
         ])
     }
 

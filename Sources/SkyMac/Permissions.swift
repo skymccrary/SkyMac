@@ -17,7 +17,12 @@ enum Permission: String, CaseIterable {
         }
     }
 
+    /// SKYMAC_SIMULATE_MISSING_PERMISSIONS=1 makes every permission look missing,
+    /// to preview the first-run experience without changing real permission grants.
+    static let simulateMissing = ProcessInfo.processInfo.environment["SKYMAC_SIMULATE_MISSING_PERMISSIONS"] == "1"
+
     var isGranted: Bool {
+        if Self.simulateMissing { return false }
         switch self {
         case .accessibility: return AXIsProcessTrusted()
         case .inputMonitoring: return CGPreflightListenEventAccess()

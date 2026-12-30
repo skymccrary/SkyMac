@@ -51,8 +51,14 @@ final class ConfigStore {
     private(set) var loadError: String?
 
     private init() {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        directoryURL = base.appendingPathComponent("SkyMac", isDirectory: true)
+        // SKYMAC_CONFIG_DIR overrides the settings folder, for testing a fresh install
+        // without touching the real settings.
+        if let override = ProcessInfo.processInfo.environment["SKYMAC_CONFIG_DIR"], !override.isEmpty {
+            directoryURL = URL(fileURLWithPath: (override as NSString).expandingTildeInPath, isDirectory: true)
+        } else {
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+            directoryURL = base.appendingPathComponent("SkyMac", isDirectory: true)
+        }
         fileURL = directoryURL.appendingPathComponent("config.json")
     }
 

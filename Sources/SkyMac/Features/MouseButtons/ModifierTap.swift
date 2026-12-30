@@ -72,6 +72,10 @@ final class ModifierTap {
         return true
     }
 
+    func reenable() {
+        if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }
+    }
+
     func stop() {
         if let t = tap { CGEvent.tapEnable(tap: t, enable: false) }
         if let s = source { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes) }

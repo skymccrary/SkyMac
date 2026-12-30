@@ -73,7 +73,9 @@ final class BrightnessFeature: NSObject, Feature, PermissionReporting {
         installKeyTap()
         CGDisplayRegisterReconfigurationCallback(Self.reconfigureCallback, Unmanaged.passUnretained(self).toOpaque())
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.scheduleRedetect(delay: 2.0)
+            guard let self else { return }
+            self.keys.reenable()
+            self.scheduleRedetect(delay: 2.0)
         }
         if ProcessInfo.processInfo.environment["SKYMAC_BRIGHTNESS_TEST"] == "1" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in self?.runDimmingTest() }
@@ -101,7 +103,7 @@ final class BrightnessFeature: NSObject, Feature, PermissionReporting {
     }
 
     func permissionNote() -> String? {
-        keys.isActive ? nil : "Needs Accessibility for brightness keys"
+        (keys.isActive && !Permission.simulateMissing) ? nil : "Needs Accessibility…"
     }
 
     // MARK: - Settings

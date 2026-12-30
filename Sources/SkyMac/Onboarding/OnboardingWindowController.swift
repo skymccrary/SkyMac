@@ -80,7 +80,7 @@ final class OnboardingWindowController: NSWindowController, NSWindowDelegate {
         heading.font = .systemFont(ofSize: 18, weight: .semibold)
         stack.addArrangedSubview(heading)
 
-        let intro = NSTextField(wrappingLabelWithString: "SkyMac needs the permissions below for the features you have turned on. macOS asks you to approve each one.")
+        let intro = NSTextField(wrappingLabelWithString: "SkyMac needs the permissions below for the features that are turned on. Click Allow… to open the right page in System Settings, then turn on SkyMac there.")
         intro.textColor = .secondaryLabelColor
         stack.addArrangedSubview(intro)
         intro.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
@@ -178,11 +178,11 @@ final class OnboardingWindowController: NSWindowController, NSWindowDelegate {
         let used = features.isEmpty ? "" : " Used by: \(features.joined(separator: ", "))."
         switch permission {
         case .accessibility:
-            return "Lets SkyMac read and adjust mouse, scroll, and volume key input." + used
+            return "Lets SkyMac adjust scrolling, respond to volume and brightness keys, and apply keyboard modifiers to mouse buttons." + used
         case .inputMonitoring:
-            return "Lets SkyMac see input from your mouse and keyboard." + used
+            return "Lets SkyMac tell whether a key press came from your mouse or your keyboard. Only needed for remapping mouse buttons." + used
         case .systemAudioRecording:
-            return "Lets SkyMac lower the sound sent to outputs that have no volume control of their own. Nothing is recorded or saved." + used
+            return "Lets SkyMac control the volume of TVs and monitors that macOS cannot adjust itself. No audio is saved or sent anywhere." + used
         }
     }
 }

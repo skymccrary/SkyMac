@@ -70,8 +70,8 @@ final class MouseButtonsFeature: Feature, PermissionReporting {
     }
 
     func permissionNote() -> String? {
-        if !tap.isActive { return "Needs Accessibility" }
-        if !devices.remap.isEmpty && !devices.listening { return "Remapping needs Input Monitoring" }
+        if !tap.isActive || Permission.simulateMissing { return "Needs Accessibility…" }
+        if !devices.remap.isEmpty && !devices.listening { return "Remapping Needs Input Monitoring…" }
         return nil
     }
 
@@ -157,6 +157,7 @@ final class MouseButtonsFeature: Feature, PermissionReporting {
         ) { [weak self] _ in
             guard let self else { return }
             self.tap.tracker.reset()
+            if self.isEnabled { self.tap.reenable() }
         }
     }
 
