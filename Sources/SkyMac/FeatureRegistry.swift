@@ -7,6 +7,7 @@ enum FeatureRegistry {
             VolumeFeature(),
             ScrollingFeature(),
             PointerAccelerationFeature(),
+            MouseButtonsFeature(),
         ]
     }
 }

@@ -32,6 +32,13 @@ Each feature has its own on/off toggle in the menu.
   - `pixelMode` (default `false`) and `pixelsPerNotch` (default `30`): scroll by pixels instead of lines.
   - Per-device overrides in `features.scrolling.devices."<vendorID>:<productID>"` accept the same keys and apply while exactly one mouse is connected.
   - The menu has a **Reverse Mouse Scroll** checkmark to flip the direction instantly.
+- **Mouse Buttons** (`mouseButtons`, on by default): makes modifier keys held on a real keyboard apply to key presses sent by a mouse's side buttons and to mouse clicks, so combinations such as Shift + side button or Shift + click reach apps and games.
+  - Tracks held Shift, Control, Option, and Command keys from every keyboard, and adds any that are missing to side-button key events and to left, right, and other mouse button events. It never posts modifier keys itself, so no modifier can get stuck.
+  - When Input Monitoring is granted, key presses are attributed to the mouse through its keyboard interface. Otherwise, keys in `mouseKeys` are treated as side-button keys.
+  - `applyModifiersToMouseKeys` (default `true`), `applyModifiersToClicks` (default `true`).
+  - `mouseKeys` (default `["1","2","3","4","5","6","7","8","9","0","-","="]`).
+  - Optional per-device remap in `features.mouseButtons.devices."<vendorID>:<productID>".remap`, e.g. `{"11": "f1"}`. Remapping needs Input Monitoring.
+
 - **Pointer Acceleration Off** (`pointerAcceleration`, on by default): turns off macOS pointer acceleration for mice only. The previous value is restored when the feature is turned off or SkyMac quits, and it is re-applied when a mouse connects and after wake. Trackpads are never changed.
   - `speed` (optional): a linear acceleration value to use instead of off (`-1`). Per-device: `features.pointerAcceleration.devices."<vendorID>:<productID>".speed`.
 
@@ -41,9 +48,9 @@ On first launch, SkyMac shows a small setup window listing the permissions its e
 
 | Permission | Used by | Why |
 | --- | --- | --- |
-| Accessibility | Volume, Scrolling | Lets SkyMac read and adjust volume keys and mouse scroll events. |
+| Accessibility | Volume, Scrolling, Mouse Buttons | Lets SkyMac read and adjust volume keys, mouse scroll events, mouse buttons, and key presses. |
 | System Audio Recording | Volume | Lets SkyMac lower the sound sent to outputs without their own volume control. Nothing is recorded or saved. |
-| Input Monitoring | none yet | Reserved for features that read mouse buttons directly. |
+| Input Monitoring | Mouse Buttons (optional) | Lets SkyMac tell which device a key press came from, which is needed for per-mouse button remapping. |
 
 Grant permissions in **System Settings > Privacy & Security**.
 

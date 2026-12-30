@@ -30,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         rebuildMenu()
 
         showOnboardingIfNeeded()
+        ModifierSelfTest.runIfRequested()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
