@@ -30,5 +30,7 @@
 	<string>SkyMac uses system audio recording to adjust volume on external audio outputs that do not support hardware volume control.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>SkyMac contributors</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 </dict>
 </plist>

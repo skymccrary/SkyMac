@@ -26,15 +26,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if let url = Bundle.main.url(forResource: "MenuBarIconTemplate", withExtension: ext),
                    let custom = NSImage(contentsOf: url) {
                     custom.size = NSSize(width: 18, height: 18)
+                    if ext == "png",
+                       let retinaURL = Bundle.main.url(forResource: "MenuBarIconTemplate@2x", withExtension: "png"),
+                       let data = try? Data(contentsOf: retinaURL),
+                       let retina = NSBitmapImageRep(data: data) {
+                        retina.size = NSSize(width: 18, height: 18)
+                        custom.addRepresentation(retina)
+                    }
                     image = custom
                     break
                 }
             }
             if image == nil {
-                image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: "SkyMac")
+                image = NSImage(systemSymbolName: "desktopcomputer.and.macbook", accessibilityDescription: "SkyMac")
             }
             image?.isTemplate = true
+            image?.accessibilityDescription = "SkyMac"
             button.image = image
+            log.info("Menu bar icon: template=\(image?.isTemplate ?? false) representations=\(image?.representations.count ?? 0) size=\(image?.size.width ?? 0)x\(image?.size.height ?? 0)")
             if image == nil { button.title = "SkyMac" }
         }
         menu.delegate = self

@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="docs/logo.png" alt="SkyMac logo" width="128">
-</p>
+<p align="center"><img src="docs/logo.png" width="160" alt="SkyMac logo"></p>
 
 <h1 align="center">SkyMac</h1>
 
