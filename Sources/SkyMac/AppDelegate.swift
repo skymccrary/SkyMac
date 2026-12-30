@@ -1,14 +1,20 @@
 import ServiceManagement
 import AppKit
+import OSLog
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var features: [Feature] = []
     private let menu = NSMenu()
+    private var onboarding: OnboardingWindowController?
+    private let log = Logger(subsystem: "io.github.skymac.SkyMac", category: "app")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         ConfigStore.shared.load()
         features = FeatureRegistry.makeFeatures()
+        for f in features where !ConfigStore.shared.hasEntry(f.id) {
+            ConfigStore.shared.seedDefault(f.id, enabled: f.enabledByDefault)
+        }
         applyConfigToFeatures(startStop: true)
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -22,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.autoenablesItems = false
         statusItem.menu = menu
         rebuildMenu()
+
+        showOnboardingIfNeeded()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -53,6 +61,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // MARK: - Permissions
+
+    /// Permissions needed by the features that are currently enabled, with the feature names that use them.
+    private func neededPermissions() -> [(Permission, [String])] {
+        var result: [(Permission, [String])] = []
+        for permission in Permission.allCases {
+            var users: [String] = []
+            for f in features where f.isEnabled {
+                if let reporter = f as? PermissionReporting, reporter.requiredPermissions.contains(permission) {
+                    users.append(f.displayName)
+                }
+            }
+            if !users.isEmpty { result.append((permission, users)) }
+        }
+        return result
+    }
+
+    private func missingPermissions() -> [Permission] {
+        neededPermissions().map { $0.0 }.filter { !$0.isGranted }
+    }
+
+    private func showOnboardingIfNeeded() {
+        let missing = missingPermissions()
+        if ConfigStore.shared.onboardingCompleted {
+            log.info("Onboarding: already completed; not shown. Missing permissions: \(missing.count)")
+            return
+        }
+        if missing.isEmpty {
+            ConfigStore.shared.onboardingCompleted = true
+            log.info("Onboarding: all needed permissions already granted; not shown")
+            return
+        }
+        log.info("Onboarding: showing; missing: \(missing.map { $0.title }.joined(separator: ", "), privacy: .public)")
+        showOnboarding()
+    }
+
+    private func showOnboarding() {
+        if onboarding == nil {
+            let controller = OnboardingWindowController(permissionsProvider: { [weak self] in
+                self?.neededPermissions() ?? []
+            })
+            controller.onClose = {
+                ConfigStore.shared.onboardingCompleted = true
+            }
+            onboarding = controller
+        }
+        onboarding?.show()
+    }
+
+    @objc private func openPermissions(_ sender: NSMenuItem) {
+        showOnboarding()
+    }
+
     // MARK: - Menu
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -78,6 +139,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 menu.addItem(item)
 
                 if f.isEnabled {
+                    if let reporter = f as? PermissionReporting, let note = reporter.permissionNote() {
+                        let noteItem = NSMenuItem(title: "  \(note)", action: #selector(openPermissions(_:)), keyEquivalent: "")
+                        noteItem.target = self
+                        menu.addItem(noteItem)
+                    }
                     for extra in f.menuItems() {
                         menu.addItem(extra)
                     }
@@ -94,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
 
+        addItem("Permissions…", #selector(openPermissions(_:)))
         addItem("Open Config", #selector(openConfig(_:)))
         addItem("Reload Config", #selector(reloadConfig(_:)))
 

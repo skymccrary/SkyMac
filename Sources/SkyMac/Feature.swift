@@ -14,6 +14,8 @@ protocol Feature: AnyObject {
     var displayName: String { get }
     /// Whether the user has turned this feature on.
     var isEnabled: Bool { get set }
+    /// Value used when config.json has no entry for this feature yet.
+    var enabledByDefault: Bool { get }
     /// Begin doing work. Called only when the feature is enabled.
     func start()
     /// Stop doing work and release any resources.
@@ -25,6 +27,7 @@ protocol Feature: AnyObject {
 }
 
 extension Feature {
+    var enabledByDefault: Bool { false }
     func configDidReload() {}
     func menuItems() -> [NSMenuItem] { [] }
 }

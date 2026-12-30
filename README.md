@@ -16,19 +16,42 @@ scripts/build.sh --no-install
 
 ## Features
 
+Each feature has its own on/off toggle in the menu.
+
 - **Volume** (`volume`): controls output volume for the current default audio device using the Mac volume keys and a menu slider. Picks a backend per device automatically:
   1. **Native**: lets macOS handle devices that expose a settable hardware volume.
   2. **DDC**: adjusts external display speakers over DDC/CI (VCP `0x62`) on Apple Silicon when supported.
   3. **Software**: attenuates audio via a Core Audio process tap for HDMI/DisplayPort outputs without hardware volume control. Falls back to passthrough if System Audio Recording permission is not granted.
   - Supports `Shift+Option` + volume keys for fine 1/64 steps.
-  - Per-device overrides in `config.json` under `features.volume.devices.<uid>`: `backend` (`"auto"`, `"native"`, `"ddc"`, `"software"`), `level`, and `muted`.
-  - Feature settings: `step` (default `0.0625`), `fineStep` (default `0.015625`), `showHUD` (default `true`).
+  - Per-device overrides in `features.volume.devices.<uid>`: `backend` (`"auto"`, `"native"`, `"ddc"`, `"software"`), `level`, and `muted`.
+  - Settings: `step` (default `0.0625`), `fineStep` (default `0.015625`), `showHUD` (default `true`).
+- **Scrolling** (`scrolling`, on by default): mouse wheel only; the trackpad and other continuous scrolling are never changed.
+  - `reverseVertical` (default `true`): mouse wheel scrolls the traditional way while the trackpad keeps natural scrolling.
+  - `reverseHorizontal` (default `false`).
+  - `linesPerNotch` (default `3`): fixed distance per wheel notch, with no acceleration. `0` keeps the system line count.
+  - `pixelMode` (default `false`) and `pixelsPerNotch` (default `30`): scroll by pixels instead of lines.
+  - Per-device overrides in `features.scrolling.devices."<vendorID>:<productID>"` accept the same keys and apply while exactly one mouse is connected.
+  - The menu has a **Reverse Mouse Scroll** checkmark to flip the direction instantly.
+- **Pointer Acceleration Off** (`pointerAcceleration`, on by default): turns off macOS pointer acceleration for mice only. The previous value is restored when the feature is turned off or SkyMac quits, and it is re-applied when a mouse connects and after wake. Trackpads are never changed.
+  - `speed` (optional): a linear acceleration value to use instead of off (`-1`). Per-device: `features.pointerAcceleration.devices."<vendorID>:<productID>".speed`.
+
+## Permissions
+
+On first launch, SkyMac shows a small setup window listing the permissions its enabled features need, each with a live status and an Allow button, plus a Launch at Login switch. It is not shown if everything is already granted, and it is not shown again after it is closed. It can be reopened from **Permissions…** in the menu. If a permission is missing, the affected feature shows a note in the menu.
+
+| Permission | Used by | Why |
+| --- | --- | --- |
+| Accessibility | Volume, Scrolling | Lets SkyMac read and adjust volume keys and mouse scroll events. |
+| System Audio Recording | Volume | Lets SkyMac lower the sound sent to outputs without their own volume control. Nothing is recorded or saved. |
+| Input Monitoring | none yet | Reserved for features that read mouse buttons directly. |
+
+Grant permissions in **System Settings > Privacy & Security**.
 
 ## Menu
 
 - One on/off toggle per feature (plus active feature controls)
 - **Launch at Login** (off by default)
-- **Open Config**, **Reload Config**
+- **Permissions…**, **Open Config**, **Reload Config**
 - **About SkyMac**, **Quit SkyMac**
 
 ## Configuration

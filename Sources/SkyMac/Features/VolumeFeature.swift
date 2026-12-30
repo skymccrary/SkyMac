@@ -7,7 +7,12 @@ import OSLog
 /// 1. Native CoreAudio volume (macOS handles it directly; keys are not intercepted),
 /// 2. DDC/CI hardware volume (VCP 0x62) for external displays that support it, or
 /// 3. Software attenuation via a Core Audio process tap for outputs with neither.
-final class VolumeFeature: NSObject, Feature {
+final class VolumeFeature: NSObject, Feature, PermissionReporting {
+    var requiredPermissions: [Permission] { [.accessibility, .systemAudioRecording] }
+
+    /// Volume already shows its own permission notes in its menu items.
+    func permissionNote() -> String? { nil }
+
     enum Backend: String {
         case native
         case ddc

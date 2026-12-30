@@ -5,6 +5,8 @@ enum FeatureRegistry {
     static func makeFeatures() -> [Feature] {
         [
             VolumeFeature(),
+            ScrollingFeature(),
+            PointerAccelerationFeature(),
         ]
     }
 }

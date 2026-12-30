@@ -12,6 +12,10 @@ struct FeatureConfig: Codable, Equatable {
 
     init() {}
 
+    init(enabled: Bool) {
+        self.enabled = enabled
+    }
+
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
@@ -22,6 +26,8 @@ struct FeatureConfig: Codable, Equatable {
 
 struct AppConfig: Codable, Equatable {
     var version: Int = 1
+    /// True once onboarding has been shown or found unnecessary.
+    var onboardingCompleted: Bool = false
     var features: [String: FeatureConfig] = [:]
 
     init() {}
@@ -29,6 +35,7 @@ struct AppConfig: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? false
         features = try c.decodeIfPresent([String: FeatureConfig].self, forKey: .features) ?? [:]
     }
 }
@@ -77,13 +84,29 @@ final class ConfigStore {
         try data.write(to: fileURL, options: .atomic)
     }
 
+    private func saveQuietly() {
+        do { try save() } catch { NSLog("SkyMac: could not save config: \(error.localizedDescription)") }
+    }
+
     func featureConfig(_ id: String) -> FeatureConfig {
         config.features[id] ?? FeatureConfig()
     }
 
     func setFeatureConfig(_ id: String, _ value: FeatureConfig) {
         config.features[id] = value
-        do { try save() } catch { NSLog("SkyMac: could not save config: \(error.localizedDescription)") }
+        saveQuietly()
+    }
+
+    /// True when config.json has an entry for this feature.
+    func hasEntry(_ id: String) -> Bool {
+        config.features[id] != nil
+    }
+
+    /// Records the default enabled state for a feature that has no entry yet.
+    func seedDefault(_ id: String, enabled: Bool) {
+        guard config.features[id] == nil else { return }
+        config.features[id] = FeatureConfig(enabled: enabled)
+        saveQuietly()
     }
 
     func isEnabled(_ id: String) -> Bool {
@@ -94,5 +117,13 @@ final class ConfigStore {
         var fc = featureConfig(id)
         fc.enabled = enabled
         setFeatureConfig(id, fc)
+    }
+
+    var onboardingCompleted: Bool {
+        get { config.onboardingCompleted }
+        set {
+            config.onboardingCompleted = newValue
+            saveQuietly()
+        }
     }
 }
