@@ -60,6 +60,9 @@ APP="$ROOT/build/SkyMac.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/SkyMac" "$APP/Contents/MacOS/SkyMac"
+
+# Remove debug symbols, which can contain local build paths.
+xcrun strip -S "$APP/Contents/MacOS/SkyMac"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 
 # App icon slot.
