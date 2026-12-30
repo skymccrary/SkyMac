@@ -4,7 +4,6 @@
 #   bash install.sh                  Install to /Applications/SkyMac.app and launch it
 #   bash install.sh --dry-run [dir]  Download and unpack only; leave the installed app alone
 #
-# While the repository is private, GitHub CLI must be installed and signed in.
 
 set -euo pipefail
 

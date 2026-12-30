@@ -45,31 +45,17 @@ The prebuilt downloads require macOS 14 or later and an Apple Silicon Mac. Runni
 
 ### Terminal
 
-While this repository is private, install [GitHub CLI](https://cli.github.com) and sign in with an account that has access (`gh auth login`). Then run:
-
-```sh
-gh api -H "Accept: application/vnd.github.raw+json" repos/skymccrary/SkyMac/contents/scripts/install.sh | bash
-```
-
-Once the repository is public, this command also works and does not need GitHub CLI:
+Run this command in Terminal:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/skymccrary/SkyMac/main/scripts/install.sh | bash
-```
-
-You can also clone the repository and run the same script:
-
-```sh
-gh repo clone skymccrary/SkyMac
-cd SkyMac
-scripts/install.sh
 ```
 
 The installer downloads the latest zip, replaces `/Applications/SkyMac.app`, removes the quarantine attribute, and launches SkyMac.
 
 ### Manual DMG install
 
-1. Download `SkyMac-1.0.0.dmg` from [Releases](https://github.com/skymccrary/SkyMac/releases/latest). While the repository is private, you need to be signed in with an account that has access.
+1. Download [`SkyMac-1.0.0.dmg`](https://github.com/skymccrary/SkyMac/releases/download/v1.0.0/SkyMac-1.0.0.dmg), or get the newest version from [Releases](https://github.com/skymccrary/SkyMac/releases/latest).
 2. Open the DMG and drag `SkyMac.app` onto the **Applications** folder shortcut. If you downloaded the zip instead, unzip it and move `SkyMac.app` to Applications.
 3. Open SkyMac from Applications. It lives in the menu bar and has no Dock icon.
 
@@ -152,6 +138,10 @@ SkyMac makes no network connections and collects no data. Audio used for softwar
 3. Move `/Applications/SkyMac.app` to the Trash.
 4. Delete `~/Library/Application Support/SkyMac`.
 5. Optionally remove SkyMac from the permission lists in System Settings > Privacy & Security.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security issue, see [SECURITY.md](SECURITY.md).
 
 ## License
 
