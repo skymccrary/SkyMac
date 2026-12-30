@@ -1,9 +1,10 @@
+import AppKit
 import Foundation
 
 /// A self-contained piece of SkyMac functionality.
 ///
 /// To add a feature: create one file that defines a type conforming to `Feature`,
-/// then add one line to `FeatureRegistry.all`. To remove it, delete the file and that line.
+/// then add one line to `FeatureRegistry.makeFeatures()`. To remove it, delete the file and that line.
 /// Each feature reads and writes its own settings under `features.<id>` in config.json,
 /// including any per-device settings it needs.
 protocol Feature: AnyObject {
@@ -19,8 +20,11 @@ protocol Feature: AnyObject {
     func stop()
     /// Called after config.json is reloaded so the feature can re-read its settings.
     func configDidReload()
+    /// Optional extra menu items shown directly beneath this feature's toggle.
+    func menuItems() -> [NSMenuItem]
 }
 
 extension Feature {
     func configDidReload() {}
+    func menuItems() -> [NSMenuItem] { [] }
 }

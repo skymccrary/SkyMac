@@ -4,7 +4,7 @@ import Foundation
 enum FeatureRegistry {
     static func makeFeatures() -> [Feature] {
         [
-            // Add one line per feature here.
+            VolumeFeature(),
         ]
     }
 }

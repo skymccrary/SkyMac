@@ -34,10 +34,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func applyConfigToFeatures(startStop: Bool) {
         for f in features {
             let wanted = ConfigStore.shared.isEnabled(f.id)
+            var justStarted = false
             if startStop {
                 if wanted && !f.isEnabled {
                     f.isEnabled = true
                     f.start()
+                    justStarted = true
                 } else if !wanted && f.isEnabled {
                     f.stop()
                     f.isEnabled = false
@@ -45,7 +47,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             } else {
                 f.isEnabled = wanted
             }
-            f.configDidReload()
+            if !justStarted {
+                f.configDidReload()
+            }
         }
     }
 
@@ -64,11 +68,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(none)
         } else {
             for (index, f) in features.enumerated() {
+                if index > 0 {
+                    menu.addItem(.separator())
+                }
                 let item = NSMenuItem(title: f.displayName, action: #selector(toggleFeature(_:)), keyEquivalent: "")
                 item.target = self
                 item.tag = index
                 item.state = f.isEnabled ? .on : .off
                 menu.addItem(item)
+
+                if f.isEnabled {
+                    for extra in f.menuItems() {
+                        menu.addItem(extra)
+                    }
+                }
             }
         }
 
