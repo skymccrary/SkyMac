@@ -2,7 +2,7 @@
 
 <h1 align="center">SkyMac</h1>
 
-<p align="center"><strong>One download. A simple peripheral controller for Mac: keyboard, mouse, and monitor.</strong></p>
+<p align="center"><strong>One small app that makes your mouse, keyboard, and monitors just work on a Mac.</strong></p>
 
 <p align="center">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black">
@@ -12,7 +12,9 @@
 
 ## Why
 
-SkyMac puts keyboard, mouse, and monitor controls in one small menu bar app, so you do not need a separate utility for each. It is tiny, open source, and does no tracking. It never uses the network.
+Plugging a regular mouse, keyboard, or external monitor into a Mac usually means hunting down a pile of separate third-party utilities: one to invert the mouse scroll wheel without breaking the trackpad, one to make extra mouse buttons and Shift-clicks work, one to get the volume keys working with your monitor or TV, and one more to control external display brightness. Each has its own settings, permissions, and updates to keep track of.
+
+SkyMac is a quality of life fix for that headache. It is a simple peripheral controller that does all of those things in one lightweight menu bar app, so third-party peripherals behave the way you expect without the extra software. It is open source, does no tracking, and never uses the network.
 
 ## Features
 
